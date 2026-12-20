@@ -1,0 +1,23 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: unzip -o pubg-flash-booster-dz.zip
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - uses: android-actions/setup-android@v3
+    - run: |
+        D=$(dirname $(find . -name settings.gradle.kts | head -1))
+        cd "$D"
+        gradle wrapper --gradle-version 8.2
+        chmod +x gradlew
+        ./gradlew assembleDebug --no-daemon
+    - uses: actions/upload-artifact@v4
+      with:
+        name: apk
+        path: "**/build/outputs/apk/debug/*.apk"
